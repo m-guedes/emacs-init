@@ -8,7 +8,18 @@
 ;;; Code:
 
 (use-package all-the-icons-ibuffer
-  :hook (ibuffer-mode . all-the-icons-ibuffer-mode))
+  :hook (ibuffer-mode . all-the-icons-ibuffer-mode)
+  :custom
+  ;; Package default with a wider name column, so buffers without a file
+  ;; remain identifiable.
+  (all-the-icons-ibuffer-formats
+   '((mark modified read-only locked
+           " " (icon 2 2)
+           (name 40 40 :left :elide)
+           " " (size-h 9 -1 :right)
+           " " (mode+ 16 16 :left :elide)
+           " " filename-and-process+)
+     (mark " " (name 40 -1) " " filename))))
 
 (provide 'init-all-the-icons-ibuffer)
 
