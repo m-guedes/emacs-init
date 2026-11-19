@@ -9,6 +9,7 @@
 ;;; Code:
 
 (defvar git-commit-need-summary-line)   ; Defined by git-commit.
+(declare-function dabbrev-capf "dabbrev" ())
 
 (defgroup init/git-commit nil
   "Customisations for `git-commit'."
@@ -89,6 +90,20 @@ The fill is undone separately, so \\[undo] once restores the text as yanked."
       (push-mark (min end (save-excursion (forward-paragraph) (point))) t t)
       (setq deactivate-mark nil))))
 
+(defun my/git-commit/remove-dabbrev-capf ()
+  "Remove `dabbrev-capf' from this buffer's completion functions.
+Magit's `git-commit-setup-capf' adds it so that `complete-symbol' can
+offer words from the buffer, which with \"--verbose\" includes the diff.
+Corfu's auto completion queries it as you type, and since nearly every
+prefix matches some word in the message, the comments or the diff, a
+popup appears on almost every word of prose.
+
+Only `dabbrev-capf' is removed, rather than `git-commit-setup-capf'
+from `git-commit-setup-hook', so any other completion function Magit
+adds is kept, and if Magit stops adding this one, nothing happens.
+\\[dabbrev-expand] still completes words from the buffer on demand."
+  (remove-hook 'completion-at-point-functions #'dabbrev-capf t))
+
 (use-package git-commit
   :ensure magit
   :init
@@ -96,6 +111,8 @@ The fill is undone separately, so \\[undo] once restores the text as yanked."
   (put 'my/git-commit/yank-and-fill 'delete-selection 'yank)
   :config
   (add-hook 'git-commit-finish-query-functions #'my/git-commit/check-irregularity)
+  ;; Depth 90 runs it after `git-commit-setup-capf'.
+  (add-hook 'git-commit-setup-hook #'my/git-commit/remove-dabbrev-capf 90)
   :bind (:map git-commit-mode-map
               ([remap yank] . my/git-commit/yank-and-fill)))
 
