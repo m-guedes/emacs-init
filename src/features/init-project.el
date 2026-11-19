@@ -33,7 +33,8 @@ been tried."
   :bind (:map project-prefix-map
               ("4" . project-other-window-command)
               ("/" . my/project-bury-buffers)
-              ("m" . magit-project-status))
+              ("m" . magit-project-status)
+              ("p" . my/project-switch-project))
   :custom
   ;; Menu shown by `project-switch-project' once a project is chosen.  Each
   ;; command's key is looked up in `project-prefix-map'.  Magit replaces VC-Dir.
