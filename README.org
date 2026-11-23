@@ -4,19 +4,11 @@
 
 Personal Emacs configuration.
 
-Requires Emacs 31.1 or later for native User Lisp startup support (=prepare-user-lisp=).
+Requires Emacs 31.1 or later for native User Lisp startup support (=prepare-user-lisp=), and [[https://github.com/casey/just][just]] for setup.
 
 * Usage
 
-Link the repository into =~/.emacs.d= and point Emacs's entry points at =src/=. A =~/.emacs= file would take precedence over =init.el=, so there must not be one:
-
-#+begin_src sh
-ln -s /path/to/emacs-init ~/.emacs.d/init
-cd ~/.emacs.d
-ln -s init/src/early-init.el early-init.el
-ln -s init/src/init.el init.el
-ln -s init/src/user-lisp user-lisp
-#+end_src
+Run =just setup= in the checkout. It links the checkout and Emacs's entry points into =~/.emacs.d=, and refuses, changing nothing, when a =~/.emacs= file would take precedence or a path it manages holds something else. Safe to rerun.
 
 Identity, mail and per-host settings go in =~/.emacs.d/personal.el=, which loads if present, and customizations are saved to =~/.emacs.d/custom.el=, both outside the repository.
 
