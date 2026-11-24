@@ -8,22 +8,33 @@
 ;;; Code:
 
 (defun init/flymake-ruff/enable ()
-  "Add the ruff backend to flymake in the current Python buffer.
+  "Lint the current Python buffer with ruff through Flymake.
+
+Ruff needs no language server, so turn Flymake on here rather than
+waiting for Eglot.  Ruff replaces `python-flymake', whose default
+pyflakes checker duplicates ruff's F rules.  Buffers without a ruff
+executable are left alone.
 
 Eglot replaces `flymake-diagnostic-functions' when it starts managing a
 buffer, dropping the ruff backend, so this also runs from
 `eglot-managed-mode-hook' to add it back.  That hook runs in every
-Eglot-managed buffer, so check the mode before loading ruff.
+Eglot-managed buffer, so check the mode first.
 
 `pet' points other tools at the project's ruff but not `flymake-ruff',
 so do that here."
   (when (derived-mode-p 'python-base-mode)
+    (require 'flymake-ruff)
     (when-let* (((fboundp 'pet-executable-find))
                 (ruff (pet-executable-find "ruff")))
       (setq-local flymake-ruff-program ruff))
-    (flymake-ruff-load)
-    (when flymake-mode
-      (flymake-start))))
+    ;; `flymake-ruff' runs ruff with `call-process-region', which is local.
+    (when (executable-find (car (ensure-list flymake-ruff-program)))
+      (remove-hook 'flymake-diagnostic-functions #'python-flymake t)
+      (flymake-ruff-load)
+      ;; Re-enabling `flymake-mode' would discard its pending change list.
+      (if flymake-mode
+          (flymake-start)
+        (flymake-mode 1)))))
 
 (use-package flymake-ruff
   :hook (((python-mode python-ts-mode eglot-managed-mode) . init/flymake-ruff/enable))
