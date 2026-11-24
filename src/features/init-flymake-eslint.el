@@ -10,22 +10,28 @@
 (defvar flymake-eslint-executable-name)
 
 (defun init/flymake-eslint/enable ()
-  "Add the ESLint backend to Flymake in the current JavaScript buffer.
+  "Lint the current JavaScript or TypeScript buffer with ESLint.
 
-Flymake runs in these buffers once Eglot manages them.  Eglot replaces
-`flymake-diagnostic-functions' when it starts managing a buffer,
-dropping the ESLint backend, and restores the earlier value when it
-stops, leaving Flymake on.  Running from `eglot-managed-mode-hook',
-which fires on both transitions in every Eglot buffer, adds ESLint back
-on reconnection and keeps it after Eglot shuts down.  Other modes and
-buffers without an ESLint installation are left alone."
-  (when (and flymake-mode (init/is-web-programming-mode-p))
+ESLint needs no language server, so this runs from the major mode
+hooks rather than waiting for Eglot; `flymake-eslint-enable' turns
+Flymake on.  Buffers without an ESLint installation are left alone.
+
+Eglot replaces `flymake-diagnostic-functions' when it starts managing a
+buffer, dropping the ESLint backend, so this also runs from
+`eglot-managed-mode-hook' to add it back.  That hook runs in every
+Eglot-managed buffer, so check the mode first."
+  (when (init/is-web-programming-mode-p)
     (require 'flymake-eslint)
     (when (executable-find flymake-eslint-executable-name t)
       (flymake-eslint-enable))))
 
 (use-package flymake-eslint
-  :hook (eglot-managed-mode . init/flymake-eslint/enable))
+  :hook (eglot-managed-mode . init/flymake-eslint/enable)
+  :init
+  ;; Depth 90 runs after the mode setup, which puts the project's
+  ;; node_modules/.bin on `exec-path'.
+  (dolist (mode (cons 'web-mode init/web-programming-modes))
+    (add-hook (intern (format "%s-hook" mode)) #'init/flymake-eslint/enable 90)))
 
 (provide 'init-flymake-eslint)
 
