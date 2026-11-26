@@ -18,18 +18,45 @@
               (cfgdir (file-name-as-directory (file-truename cfgdir))))
     (file-in-directory-p cfgdir root)))
 
-(defun init/format-all/maybe-enable (lang)
-  (if (init/format-all/clang-format-in-project-p)
+(defun init/format-all/csharpier-in-project-p ()
+  "Return non-nil when the current C# file has a local CSharpier tool."
+  (when-let* ((file buffer-file-name)
+              ((not (file-remote-p file)))
+              (directory (file-name-directory file))
+              ((file-directory-p directory))
+              (dotnet (executable-find "dotnet")))
+    (let ((default-directory directory))
+      (with-temp-buffer
+        (when (eq 0 (call-process dotnet nil '(t nil) nil
+                                  "tool" "list" "csharpier" "--local"))
+          (goto-char (point-min))
+          (let ((case-fold-search t))
+            (re-search-forward "^csharpier[ \t]" nil t)))))))
+
+(defun init/format-all/csharp-maybe-enable ()
+  "Enable the formatter selected by the current C# project."
+  (if-let* ((formatter (cond ((init/format-all/csharpier-in-project-p) 'csharpier-local)
+                             ((init/format-all/clang-format-in-project-p) 'clang-format))))
       (progn
-        (setq-local format-all-formatters `((,lang clang-format)))
+        (setq-local format-all-formatters `(("C#" ,formatter)))
         (format-all-mode 1))
     (format-all-mode -1)))
 
-(defun init/format-all/csharp-maybe-enable ()
-  (init/format-all/maybe-enable "C#"))
-
 (use-package format-all
-  :hook ((csharp-mode csharp-ts-mode) . init/format-all/csharp-maybe-enable))
+  :hook ((csharp-mode csharp-ts-mode) . init/format-all/csharp-maybe-enable)
+  :config
+  (define-format-all-formatter csharpier-local
+    (:executable "dotnet")
+    (:install "dotnet tool restore")
+    (:languages "C#")
+    (:features)
+    (:format
+     (pcase-let ((`(,output ,errors)
+                  (format-all--buffer-easy executable "csharpier" "format"
+                                           (when buffer-file-name
+                                             (list "--stdin-path" buffer-file-name)))))
+       ;; CSharpier returns empty stdout for ignored paths.
+       (list (if (equal output "") t output) errors)))))
 
 (provide 'init-format-all)
 

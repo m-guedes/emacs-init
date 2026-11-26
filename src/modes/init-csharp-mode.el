@@ -11,8 +11,8 @@
 ;; C# buffers use csharp-ls through Eglot.  Navigation into decompiled
 ;; assemblies (`csharp:/' sources) is configured in features/init-eglot.el.
 ;;
-;; features/init-format-all.el enables formatting only when the project
-;; contains .clang-format.
+;; features/init-format-all.el prefers project-local CSharpier on save
+;; and falls back to clang-format when a .clang-format in the project applies.
 
 ;;; Code:
 
