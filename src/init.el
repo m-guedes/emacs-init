@@ -100,7 +100,6 @@
 (require 'init-project)
 (require 'init-promptivel)
 (require 'init-recentf)
-(require 'init-ruff-format)
 (require 'init-server)
 (require 'init-shell)
 (require 'init-speedbar)

@@ -11,7 +11,7 @@
 ;; `pet' finds each Python project's virtualenv (pixi, conda, poetry, hatch,
 ;; pipenv, a `pet-venv-dir-names' directory such as .venv, pyenv) and points
 ;; Python tooling at its executables through buffer-local variables, so no
-;; virtualenv is ever activated globally.  It configures `ruff-format', eglot
+;; virtualenv is ever activated globally.  It configures `format-all', eglot
 ;; and `python-shell-interpreter' itself; `flymake-ruff' is wired in
 ;; features/init-flymake-ruff.el.
 ;;
@@ -21,7 +21,10 @@
 ;;; Code:
 
 (use-package pet
-  :hook (python-base-mode . pet-mode))
+  :hook (python-base-mode . pet-mode)
+  :config
+  ;; Pet points format-all at the project's ruff only if format-all is loaded.
+  (require 'format-all))
 
 (provide 'init-pet)
 

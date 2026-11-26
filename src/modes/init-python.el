@@ -25,9 +25,13 @@
 ;;
 ;;   ((python-base-mode . ((init/python/format-on-save . nil))))
 ;;
+;; or declares its own `format-all' chain, which saving then runs:
+;;
+;;   ((python-base-mode . ((format-all-formatters . (("Python" black))))))
+;;
 ;; Python is never formatted through Eglot: pylsp would use autopep8 or yapf,
 ;; which projects do not declare.  `pet' (features/init-pet.el) points
-;; `ruff-format' and `flymake-ruff' at the project's own ruff, which reads the
+;; `format-all' and `flymake-ruff' at the project's own ruff, which reads the
 ;; project's configuration.
 ;;
 ;; Language server:
@@ -41,9 +45,11 @@
 (defvar pet-search-globally)
 
 (defvar-local init/python/format-on-save 'auto
-  "Whether saving the buffer formats it with ruff.
-`auto' formats when `init/python/project-formats-with-ruff-p' holds, t
-always formats and nil never does.")
+  "Whether saving the buffer formats it through `format-all'.
+nil never formats.  `auto' runs the Python chain declared in
+`format-all-formatters', else ruff when
+`init/python/project-formats-with-ruff-p' holds.  t runs the declared
+chain, else ruff.  Either requires every executable in the chain.")
 (put 'init/python/format-on-save 'safe-local-variable
      (lambda (value) (memq value '(auto t nil))))
 
@@ -66,14 +72,32 @@ Search the project's virtualenv and `pre-commit' hooks, not `exec-path'."
   (and (init/python/project-executable-p "ruff")
        (not (init/python/project-executable-p "black"))))
 
+(defun init/python/formatter-available-p (formatter)
+  "Return non-nil if format-all finds the executable for FORMATTER."
+  (ignore-error format-all-executable-not-found
+    (car (format-all--command-args (ensure-list formatter)))))
+
 (defun init/python/apply-format-on-save ()
-  "Turn `ruff-format-on-save-mode' on or off per `init/python/format-on-save'."
-  (ruff-format-on-save-mode
-   (if (if (eq init/python/format-on-save 'auto)
-           (init/python/project-formats-with-ruff-p)
-         init/python/format-on-save)
-       1
-     -1)))
+  "Turn `format-all-mode' on or off per `init/python/format-on-save'.
+The chain is the Python entry of `format-all-formatters' set by file or
+directory locals, else by its default value, else ruff."
+  ;; Read declarations from their sources: the buffer-local value may hold
+  ;; the ruff entry added by an earlier run.
+  (let* ((local (assq 'format-all-formatters file-local-variables-alist))
+         (formatters (if local
+                         (cdr local)
+                       (default-value 'format-all-formatters)))
+         (declared (cdr (assoc "Python" formatters)))
+         (enabled (and init/python/format-on-save
+                       (or declared
+                           (eq init/python/format-on-save t)
+                           (init/python/project-formats-with-ruff-p))
+                       (seq-every-p #'init/python/formatter-available-p
+                                    (or declared '(ruff))))))
+    (when (and enabled (not declared))
+      (setq-local format-all-formatters
+                  (cons '("Python" ruff) formatters)))
+    (format-all-mode (if enabled 1 -1))))
 
 (defun init/python/config ()
   "Configure Python editing globally."
