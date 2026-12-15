@@ -13,7 +13,7 @@
 (declare-function magit-section-match "magit-section" (condition &optional section))
 (declare-function magit-diff-show-or-scroll "magit-diff" (fn))
 (declare-function magit-diff-visit-file "magit-diff" (&optional other-window))
-(declare-function my/scroll-half-window "my-window" (&optional backward))
+(declare-function my/scroll-preview "my-window" (&optional backward))
 
 (defvar-local my/magit--preview nil
   "Source position, modification tick, window and buffer of the last preview.")
@@ -40,7 +40,7 @@
 
 ;;;###autoload
 (defun my/magit/preview-revision (&optional backward)
-  "Show the revision at point or scroll it by half a window.
+  "Show the revision at point or scroll its preview forward.
 Scroll backward on repeated requests if BACKWARD is non-nil."
   (interactive nil magit-mode)
   ;; Magit may already have updated the revision on idle.  Its scroll
@@ -55,7 +55,7 @@ Scroll backward on repeated requests if BACKWARD is non-nil."
       (with-selected-window existing
         ;; Preserve Magit's wraparound at either end of a revision.
         (condition-case nil
-            (my/scroll-half-window backward)
+            (my/scroll-preview backward)
           (end-of-buffer (goto-char (point-min)))
           (beginning-of-buffer (goto-char (point-max))))))
      ((or existing shown)
@@ -63,19 +63,19 @@ Scroll backward on repeated requests if BACKWARD is non-nil."
 
 ;;;###autoload
 (defun my/magit/preview-revision-backward ()
-  "Show the revision at point or scroll it backward by half a window."
+  "Show the revision at point or scroll its preview backward."
   (interactive nil magit-mode)
   (my/magit/preview-revision t))
 
 ;;;###autoload
 (defun my/magit/preview-file (&optional backward)
-  "Show the file or blob at point or scroll it by half a window.
+  "Show the file or blob at point or scroll its preview forward.
 Start at the top for file headings and at the corresponding line for
 hunks.  Scroll backward on repeated requests if BACKWARD is non-nil."
   (interactive nil magit-mode)
   (if-let* ((window (my/magit--preview-window)))
       (with-selected-window window
-        (my/scroll-half-window backward))
+        (my/scroll-preview backward))
     (let ((hunk (magit-section-match 'magit-hunk-section))
           (window (save-selected-window
                     (magit-diff-visit-file t)
@@ -84,7 +84,7 @@ hunks.  Scroll backward on repeated requests if BACKWARD is non-nil."
 
 ;;;###autoload
 (defun my/magit/preview-file-backward ()
-  "Show the file or blob at point or scroll it backward by half a window."
+  "Show the file or blob at point or scroll its preview backward."
   (interactive nil magit-mode)
   (my/magit/preview-file t))
 

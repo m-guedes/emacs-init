@@ -10,7 +10,7 @@
 
 (require 'cl-lib)
 
-(declare-function my/scroll-half-window "my-window" (&optional backward))
+(declare-function my/scroll-preview "my-window" (&optional backward))
 
 (defvar my/neotree-expansion-exclusions)
 (defvar neo-buffer--expanded-node-list)
@@ -192,13 +192,13 @@ Show hidden nodes if necessary to reveal the file."
 
 ;;;###autoload
 (defun my/neotree-preview (&optional backward)
-  "Preview the file at point or scroll its preview forward half a window.
+  "Preview the file at point or scroll its preview forward.
 With BACKWARD non-nil, scroll backward.  Keep focus in NeoTree.
 On directories, retain the usual toggle and backward scroll commands."
   (interactive nil neotree-mode)
   (if-let* ((window (my/neotree--check-preview)))
       (with-selected-window window
-        (my/scroll-half-window backward))
+        (my/scroll-preview backward))
     (let ((file (neo-buffer--get-filename-current-line)))
       (cond ((and file (not (file-directory-p file)))
              (my/neotree--show-preview file))
@@ -207,7 +207,7 @@ On directories, retain the usual toggle and backward scroll commands."
 
 ;;;###autoload
 (defun my/neotree-preview-backward ()
-  "Preview the file at point or scroll its preview backward half a window."
+  "Preview the file at point or scroll its preview backward."
   (interactive nil neotree-mode)
   (my/neotree-preview t))
 

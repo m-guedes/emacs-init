@@ -44,9 +44,9 @@ Magit buffers in the selected window."
          ([remap magit-diff-show-or-scroll-up] . my/magit/preview-revision)
          ([remap magit-diff-show-or-scroll-down] . my/magit/preview-revision-backward)
          :map magit-diff-mode-map
-         ("SPC" . my/scroll-half-window)
-         ("S-SPC" . my/scroll-half-window-backward)
-         ("DEL" . my/scroll-half-window-backward)
+         ("SPC" . my/scroll-preview)
+         ("S-SPC" . my/scroll-preview-backward)
+         ("DEL" . my/scroll-preview-backward)
          :map magit-diff-section-map
          ("SPC" . my/magit/preview-file)
          ("S-SPC" . my/magit/preview-file-backward)

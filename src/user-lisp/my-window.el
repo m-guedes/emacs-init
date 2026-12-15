@@ -22,18 +22,37 @@
 ;; (ad-activate 'pop-to-buffer)
 
 ;;;###autoload
-(defun my/scroll-half-window (&optional backward)
-  "Scroll forward by half the selected window's text height.
+(defcustom my/preview-scroll-size 'half
+  "How far to scroll Magit and NeoTree previews.
+With `half', scroll half the window's text height.  With `full', use
+Emacs page scrolling, which respects `next-screen-context-lines'."
+  :type '(choice (const :tag "Half window" half)
+                 (const :tag "Full page" full))
+  :group 'windows)
+
+;;;###autoload
+(defun my/toggle-preview-scroll-size ()
+  "Switch between half-window and full-page preview scrolling for this session."
+  (interactive)
+  (setopt my/preview-scroll-size
+          (if (eq my/preview-scroll-size 'half) 'full 'half))
+  (message "Preview scrolling: %s"
+           (if (eq my/preview-scroll-size 'half) "half window" "full page")))
+
+;;;###autoload
+(defun my/scroll-preview (&optional backward)
+  "Scroll the selected window forward according to `my/preview-scroll-size'.
 Scroll backward instead if BACKWARD is non-nil."
   (interactive)
-  (let ((lines (max 1 (/ (window-body-height) 2))))
+  (let ((lines (when (eq my/preview-scroll-size 'half)
+                 (max 1 (/ (window-body-height) 2)))))
     (if backward (scroll-down-command lines) (scroll-up-command lines))))
 
 ;;;###autoload
-(defun my/scroll-half-window-backward ()
-  "Scroll backward by half the selected window's text height."
+(defun my/scroll-preview-backward ()
+  "Scroll the selected window backward according to `my/preview-scroll-size'."
   (interactive)
-  (my/scroll-half-window t))
+  (my/scroll-preview t))
 
 ;;;###autoload
 (defun my/other-previous-window (count &optional all-frames)
