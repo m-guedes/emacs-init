@@ -10,7 +10,9 @@ Requires Emacs 31.1 or later for native User Lisp startup support (=prepare-user
 
 Run =just setup= in the checkout. It links the checkout and Emacs's entry points into =~/.emacs.d=, and refuses, changing nothing, when a =~/.emacs= file would take precedence or a path it manages holds something else. Safe to rerun.
 
-Identity, mail and per-host settings go in =~/.emacs.d/personal.el=, which loads if present, and customizations are saved to =~/.emacs.d/custom.el=, both outside the repository.
+Identity, mail and per-host settings go in =~/.emacs.d/personal.el=, which loads if present.
+
+Open configuration preferences with =M-x my/customize= or =M-x customize-group RET init RET=.  Choose /Apply and Save/ to persist changes in =~/.emacs.d/custom.el=, loaded after =personal.el=.  Both files stay outside the repository.
 
 On first launch, missing packages install into =elpa/= from GNU ELPA, NonGNU ELPA and MELPA, or from their git repositories for packages declared with =:vc=.
 

@@ -25,8 +25,8 @@
 
 (defgroup init/prettier-mode nil
   "Customisations for `prettier-mode'."
-  :group 'init
-  :prefix "init/prettier-mode")
+  :tag "Init Prettier"
+  :group 'init/programming)
 
 (defcustom init/enable-prettier-mode nil
   "Enable `prettier-mode'.

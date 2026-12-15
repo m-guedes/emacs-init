@@ -27,13 +27,17 @@
 
 ;;; Code:
 
+(defgroup init/dart nil
+  "Dart editing and Flutter integration."
+  :group 'init/programming)
+
 (defvar init/dart-mode/flutter-pid-file ".flutter-debug.pid")
 
 (defun init/dart-mode/enable ()
   "Configure `dart-mode' in the current buffer."
   (init/common-nonweb-programming-mode)
   ;; `dart-mode' sets `fill-column' to 80; keep the configured default.
-  (setq-local fill-column init/defaults/fill-column)
+  (setq-local fill-column (default-value 'fill-column))
 
   ;; Support for hot-reloading whenever a Dart/Flutter source file is saved.
   ;; This requires flutter to be run in debug mode, with hot-reloading enabled

@@ -26,64 +26,64 @@
 (defface my/modeline-major-mode
   '((t (:inherit font-lock-function-name-face)))
   "Face for major mode name in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 ;; -- Faces: buffer identification ---------------------------------------------
 (defface my/modeline-buffer-name
   '((t (:weight bold)))
   "Face for buffer name in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-project
   '((t (:inherit font-lock-keyword-face)))
   "Face for project name in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-path
   '((t (:inherit shadow)))
   "Face for abbreviated intermediate directories in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-modified
   '((t (:inherit (bold success))))
   "Face for buffer modified indicator."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-modified-external
   '((t (:inherit (bold warning))))
   "Face for buffer modified externally indicator."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-missing
   '((t (:inherit (bold error))))
   "Face for missing file indicator."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-read-only
   '((t (:inherit (bold warning))))
   "Face for read-only indicator."
-  :group 'init)
+  :group 'init/modeline)
 
 ;; -- Faces: diagnostics -------------------------------------------------------
 (defface my/modeline-diagnostic-error
   '((t (:inherit (bold error))))
   "Face for error count in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-diagnostic-warning
   '((t (:inherit (bold warning))))
   "Face for warning count in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-diagnostic-note
   '((t (:inherit (bold font-lock-type-face))))
   "Face for note/info count in mode line."
-  :group 'init)
+  :group 'init/modeline)
 
 (defface my/modeline-diagnostic-running
   '((t (:inherit shadow)))
   "Face for running/checking indicator."
-  :group 'init)
+  :group 'init/modeline)
 
 ;; -- Segment: VCS branch ------------------------------------------------------
 (defun my/modeline-vcs ()
@@ -301,7 +301,7 @@ Non-nil while the mode's setup is active.")
 Provides a project-aware colorized buffer name and compact diagnostic
 counters.  All other segments use Emacs defaults."
   :global t
-  :group 'init
+  :group 'init/modeline
   (if my/modeline-mode
       (unless my/modeline--idle-timer
         (setq my/modeline--saved-mode-line-format (default-value 'mode-line-format))

@@ -10,6 +10,10 @@
 
 (require 'cl-lib)
 
+(defgroup init/formatting nil
+  "Automatic buffer formatting on save."
+  :group 'init/programming)
+
 (defvar init/eglot-disabled-modes
   '(emacs-lisp-mode lisp-mode meson-mode sql-mode)
   "Major modes in which Eglot should not start automatically.
@@ -183,7 +187,7 @@ entry overrides the default formatting in `init/maybe-format-buffer'.")
   "Initialise modes related to web development."
   (setq-local tab-width       2)
   (setq-local c-basic-offset  2)
-  (setq-local fill-column     init/defaults/fill-column)
+  (setq-local fill-column     (default-value 'fill-column))
 
   ;; Let `prettier-mode', ESLint and Eglot find the project's executables,
   ;; including the TypeScript language server.

@@ -14,7 +14,7 @@
 
 (defgroup init/eglot nil
   "Customisations for `eglot'."
-  :group 'init
+  :group 'init/programming
   :prefix "init/eglot")
 
 (defcustom init/eglot/inlay-hints-enabled t

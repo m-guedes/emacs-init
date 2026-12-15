@@ -11,6 +11,13 @@
 (defvar init/compilation-jump-to-bottom t
   "When non-nil, move point to the end of a visible compilation buffer on start.")
 
+(defalias 'hscroll-mode 'toggle-truncate-lines)
+
+;; Keep all replacement commands under the same prefix.
+(defalias 'replace-query 'query-replace)
+(defalias 'replace-query-regexp 'query-replace-regexp)
+(defalias 'replace-query-regexp-eval 'query-replace-regexp-eval)
+
 ;; Prevent Git from using pager in `shell-mode'.
 (setenv "GIT_PAGER" "cat")
 
@@ -39,7 +46,7 @@
 
 ;; Column
 (column-number-mode 1)
-(setopt fill-column init/defaults/fill-column)
+(setopt fill-column 100)
 
 ;; Indentation
 (setopt indent-tabs-mode nil

@@ -8,9 +8,6 @@
 
 ;;; Code:
 
-;; Configuration loads after this file is compiled.
-(defvar init/defaults/fill-column)
-
 ;; The following disabled as it was identified as the cause of strange
 ;; behaviour in Emacs 26 whereby opening a file would never occur in the active
 ;; window.
@@ -68,14 +65,13 @@ all currently active frames."
 
 ;;;###autoload
 (defun my/rearrange-desktop ()
-  "Rearrange the desktop.
-Rearrange the desktop by creating as many windows as possible
-that hold at least 85 characters.  Acts on the current frame
-only."
+  "Arrange file buffers side by side in the current frame.
+Allow the current `fill-column' plus six columns per window.
+If the buffer has no fill column, use the default value."
   (interactive)
   (dotimes (_ (- (length (window-list)) 1))
     (delete-window (cadr (window-list))))
-  (let* ((length (+ (or fill-column init/defaults/fill-column) 6))
+  (let* ((length (+ (or fill-column (default-value 'fill-column)) 6))
          (count (- (/ (frame-width) length) 1))
          (buffers (buffer-list))
          (num-buffers (length buffers))

@@ -8,6 +8,10 @@
 
 ;;; Code:
 
+(defgroup init/magit '((my/preview-scroll-size custom-variable))
+  "Magit previews."
+  :group 'init/navigation)
+
 ;; Declared special so the `let' below binds it dynamically even before magit
 ;; has loaded.
 (defvar magit-display-buffer-function)

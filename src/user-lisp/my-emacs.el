@@ -9,6 +9,12 @@
 ;;; Code:
 
 ;;;###autoload
+(defun my/customize ()
+  "Open the `init' group in Customize."
+  (interactive)
+  (customize-group 'init))
+
+;;;###autoload
 (defun my/clear-before-save-hooks()
   "Clear all `before-save-hook' lists in all buffers."
   (interactive)

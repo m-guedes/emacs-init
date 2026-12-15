@@ -8,11 +8,17 @@
 
 ;;; Code:
 
+(defgroup init/neotree '((my/preview-scroll-size custom-variable))
+  "NeoTree navigation and previews."
+  :tag "Init NeoTree"
+  :group 'init/navigation)
+
 (defcustom my/neotree-expansion-exclusions '("bin" "obj" "node_modules" ".git")
   "Directory names to leave folded during recursive NeoTree expansion.
 Names match exactly at any depth below the selected directory.
 Selecting an excluded directory explicitly still expands it."
   :type '(repeat string)
+  :group 'init/neotree
   :group 'neotree)
 
 (use-package neotree

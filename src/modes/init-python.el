@@ -44,6 +44,10 @@
 
 (defvar pet-search-globally)
 
+(defgroup init/python nil
+  "Python editing and formatting."
+  :group 'init/programming)
+
 (defvar-local init/python/format-on-save 'auto
   "Whether saving the buffer formats it through `format-all'.
 nil never formats.  `auto' runs the Python chain declared in

@@ -7,6 +7,10 @@
 
 ;;; Code:
 
+(defgroup init/modeline nil
+  "Mode line display and faces."
+  :group 'init)
+
 (my/modeline-mode 1)
 (add-hook 'after-change-major-mode-hook #'my/warn-when-root-visits-file)
 

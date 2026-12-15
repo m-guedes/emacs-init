@@ -38,7 +38,7 @@
 
 ;; Each module may rely on those required before it.
 ;; Core settings are independent of package configuration.
-(require 'init-consts)
+(require 'init-custom)
 (require 'init-startup)
 (require 'init-keybindings)
 (require 'init-log)
