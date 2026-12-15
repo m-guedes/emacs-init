@@ -103,10 +103,13 @@ to `default-directory'."
 ;; `my/toggle-file-root' flips between the two based on the current path.  All
 ;; three operate on file-visiting and Dired buffers.
 
-(defvar my/root-tramp-methods '("su" "sudo" "doas" "ksu" "sg" "sudoedit")
-  "Tramp methods that denote elevated (root) access.
-Used by `my/file-name-elevated-p' to decide whether a buffer is already
-visited with raised privileges.")
+;;;###autoload
+(defcustom my/root-tramp-methods '("su" "sudo" "doas" "ksu" "sg" "sudoedit")
+  "TRAMP method names that indicate elevated access.
+On each call, `my/file-name-elevated-p' checks whether the final hop's
+method matches any of these strings exactly."
+  :type '(repeat string)
+  :group 'init/navigation)
 
 (defun my/file-name-elevated-p (filename)
   "Return non-nil if FILENAME is a Tramp file reached via an elevation method.

@@ -18,21 +18,13 @@
 
 ;;;###autoload
 (defun my/beginning-of-statement ()
-  "Safe version of `c-beginning-of-statement-1'.
-
-Attempts to run the original function.  In web-related modes like
-`typescript-ts-mode' errors may occur, in which case it will
-attempt to provide a similar result using alternative methods."
+  "Move backward using the functions in `init/beginning-of-statement-fn'."
   (interactive)
   (my/execute-first-in-list init/beginning-of-statement-fn))
 
 ;;;###autoload
 (defun my/end-of-statement ()
-  "Safe version of `c-end-of-statement'.
-
-Attempts to run the original function.  In web-related modes like
-`typescript-ts-mode' errors may occur, in which case it will
-attempt to provide a similar result using alternative methods."
+  "Move forward using the functions in `init/end-of-statement-fn'."
   (interactive)
   (my/execute-first-in-list init/end-of-statement-fn))
 

@@ -14,13 +14,21 @@
   "Automatic buffer formatting on save."
   :group 'init/programming)
 
-(defvar init/eglot-disabled-modes
+(defcustom init/eglot-disabled-modes
   '(emacs-lisp-mode lisp-mode meson-mode sql-mode)
-  "Major modes in which Eglot should not start automatically.
-Derived modes are also excluded.")
+  "Major modes excluded from automatic Eglot startup.
+Mode setup also skips Eglot in modes derived from any listed mode.
+Changing this list leaves existing connections alone."
+  :type '(repeat symbol)
+  :group 'init/eglot)
 
-(defvar-local init/inhibit-buffer-formatting nil
-  "When non-nil, disable automatic formatting through `init/maybe-format-buffer'.")
+(defcustom init/inhibit-buffer-formatting nil
+  "When non-nil, skip formatting through `init/maybe-format-buffer' on save.
+This includes custom handlers but leaves independent save hooks alone.
+Customize sets the default.  A buffer-local value overrides it."
+  :type 'boolean
+  :group 'init/formatting)
+(make-variable-buffer-local 'init/inhibit-buffer-formatting)
 
 (defvar init/buffer-format-handlers-alist nil
   "Alist mapping major modes to functions called without arguments on save.
@@ -31,13 +39,21 @@ entry overrides the default formatting in `init/maybe-format-buffer'.")
   '(js-mode js-ts-mode typescript-mode typescript-ts-mode tsx-ts-mode)
   "List of major modes that are related to web programming.")
 
-(defvar init/beginning-of-statement-fn
-  '(c-backward-sexp backward-sexp backward-sentence)
-  "Functions tried in order by `my/beginning-of-statement'.")
+(defcustom init/beginning-of-statement-fn
+  '(backward-sexp backward-sentence)
+  "Movement functions for `my/beginning-of-statement'.
+Each invocation tries them in order without arguments, stopping at
+the first function that returns without signalling an error."
+  :type '(repeat function)
+  :group 'init/editing)
 
-(defvar init/end-of-statement-fn
-  '(c-forward-sexp forward-sexp forward-sentence)
-  "Functions tried in order by `my/end-of-statement'.")
+(defcustom init/end-of-statement-fn
+  '(forward-sexp forward-sentence)
+  "Movement functions for `my/end-of-statement'.
+Each invocation tries them in order without arguments, stopping at
+the first function that returns without signalling an error."
+  :type '(repeat function)
+  :group 'init/editing)
 
 ;; Global programming settings
 ;; --

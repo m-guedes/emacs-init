@@ -48,14 +48,21 @@
   "Python editing and formatting."
   :group 'init/programming)
 
-(defvar-local init/python/format-on-save 'auto
-  "Whether saving the buffer formats it through `format-all'.
-nil never formats.  `auto' runs the Python chain declared in
-`format-all-formatters', else ruff when
-`init/python/project-formats-with-ruff-p' holds.  t runs the declared
-chain, else ruff.  Either requires every executable in the chain.")
-(put 'init/python/format-on-save 'safe-local-variable
-     (lambda (value) (memq value '(auto t nil))))
+(defcustom init/python/format-on-save 'auto
+  "Whether to enable `format-all-mode' for Python buffers.
+With `auto', use the Python chain in `format-all-formatters', or
+fall back to Ruff if the project installs Ruff but not Black.
+With t, use the declared chain or fall back to Ruff in any project.
+Both require all executables in the chain.  With nil, disable formatting.
+
+Python file buffers apply this setting after file and directory
+locals, which can override the default for the current buffer."
+  :type '(choice (const :tag "Use project settings" auto)
+                 (const :tag "Always format when available" t)
+                 (const :tag "Never format" nil))
+  :safe (lambda (value) (memq value '(auto t nil)))
+  :group 'init/python)
+(make-variable-buffer-local 'init/python/format-on-save)
 
 (defconst init/python/pylsp-configuration
   '(:plugins (:pycodestyle (:enabled :json-false)

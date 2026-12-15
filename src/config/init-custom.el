@@ -30,7 +30,7 @@
   "Programming tools and language modes."
   :group 'init)
 
-(defgroup init/navigation nil
+(defgroup init/navigation '((my/root-tramp-methods custom-variable))
   "File and repository navigation."
   :group 'init)
 

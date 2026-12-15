@@ -8,8 +8,11 @@
 
 ;;; Code:
 
-(defvar init/compilation-jump-to-bottom t
-  "When non-nil, move point to the end of a visible compilation buffer on start.")
+(defcustom init/compilation-jump-to-bottom t
+  "Whether to move point to the end of a visible compilation buffer.
+This applies when compilation starts in `compilation-mode' itself."
+  :type 'boolean
+  :group 'init/programming)
 
 (defalias 'hscroll-mode 'toggle-truncate-lines)
 

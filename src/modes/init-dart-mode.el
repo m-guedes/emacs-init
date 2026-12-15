@@ -31,7 +31,12 @@
   "Dart editing and Flutter integration."
   :group 'init/programming)
 
-(defvar init/dart-mode/flutter-pid-file ".flutter-debug.pid")
+(defcustom init/dart-mode/flutter-pid-file ".flutter-debug.pid"
+  "Name of the Flutter PID file relative to the Git repository root.
+Use the name passed to Flutter's --pid-file option.  Each Dart save
+reads this file to find the process to signal for hot reload."
+  :type 'string
+  :group 'init/dart)
 
 (defun init/dart-mode/enable ()
   "Configure `dart-mode' in the current buffer."
