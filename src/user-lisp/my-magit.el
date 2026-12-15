@@ -40,26 +40,24 @@
 
 ;;;###autoload
 (defun my/magit/preview-revision (&optional backward)
-  "Show the revision at point or scroll its preview forward.
-Scroll backward on repeated requests if BACKWARD is non-nil."
+  "Show the revision at point or scroll its visible preview.
+Scroll backward if BACKWARD is non-nil."
   (interactive nil magit-mode)
-  ;; Magit may already have updated the revision on idle.  Its scroll
-  ;; callback alone cannot distinguish that from a repeated preview.
   (let* (shown existing
          (display magit-display-buffer-function)
          (magit-display-buffer-function
           (lambda (buffer) (setq shown (funcall display buffer)))))
     (magit-diff-show-or-scroll (lambda () (setq existing (selected-window))))
     (cond
-     ((and existing (eq existing (my/magit--preview-window)))
+     (existing
       (with-selected-window existing
         ;; Preserve Magit's wraparound at either end of a revision.
         (condition-case nil
             (my/scroll-preview backward)
           (end-of-buffer (goto-char (point-min)))
           (beginning-of-buffer (goto-char (point-max))))))
-     ((or existing shown)
-      (my/magit--start-preview (or existing shown))))))
+     (shown
+      (my/magit--start-preview shown)))))
 
 ;;;###autoload
 (defun my/magit/preview-revision-backward ()

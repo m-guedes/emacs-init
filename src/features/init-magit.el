@@ -12,6 +12,9 @@
 ;; has loaded.
 (defvar magit-display-buffer-function)
 
+(defvar-local init/magit--previous-revision-oid nil
+  "Commit displayed by the last refresh of this revision buffer.")
+
 (defun init/magit/display-buffer (buffer)
   "Display BUFFER, reusing visible diff and process buffers.
 Open hidden diff and process buffers in another window.  Display other
@@ -23,6 +26,21 @@ Magit buffers in the selected window."
                   '(display-buffer-reuse-window)
                 '(nil (inhibit-same-window . t)))
             '(display-buffer-same-window))))
+
+(defun init/magit/reset-revision-preview ()
+  "Start at the top when a revision preview changes commits."
+  (unless (equal init/magit--previous-revision-oid magit-buffer-revision-oid)
+    (setq init/magit--previous-revision-oid magit-buffer-revision-oid)
+    (when magit-display-buffer-noselect
+      (dolist (window (get-buffer-window-list nil nil t))
+        (set-window-point window (point-min))
+        (set-window-start window (point-min))))))
+
+(defun init/magit/enable ()
+  "Track commit changes in the current revision buffer."
+  ;; Magit reinitializes the major mode before a new revision is rendered.
+  (setq-local init/magit--previous-revision-oid magit-buffer-revision-oid)
+  (add-hook 'magit-refresh-buffer-hook #'init/magit/reset-revision-preview nil t))
 
 (defun my/magit/status-other-window ()
   "Show magit status in the other window."
@@ -38,6 +56,7 @@ Magit buffers in the selected window."
   ;; Enable word-level diff highlighting in all hunks.
   (magit-diff-refine-hunk 'all)
 
+  :hook (magit-revision-mode . init/magit/enable)
   :bind (("C-x g"   . magit-status)
          ("C-x 4 g" . my/magit/status-other-window)
          :map magit-mode-map
