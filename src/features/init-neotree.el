@@ -8,32 +8,31 @@
 
 ;;; Code:
 
-(defvar my/neotree/refresh-timer nil)
-(defvar my/neotree/last-buffer nil)
-
-(defun my/neotree/refresh-on-buffer-change ()
-  "Refresh neotree when switching buffers.
-
-This function records the last refreshed buffer to prevent unnecessary
-updates from taking place."
-  (interactive)
-  (when (and (get-buffer-window neo-buffer-name)
-             (buffer-file-name)
-             (not (eq my/neotree/last-buffer (current-buffer))))
-    (setq my/neotree/last-buffer (current-buffer))
-    (when my/neotree/refresh-timer
-      (cancel-timer my/neotree/refresh-timer))
-    (setq my/neotree/refresh-timer
-          (run-with-idle-timer .25 nil #'neotree-refresh t))))
+(defcustom my/neotree-expansion-exclusions '("bin" "obj" "node_modules" ".git")
+  "Directory names to leave folded during recursive NeoTree expansion.
+Names match exactly at any depth below the selected directory.
+Selecting an excluded directory explicitly still expands it."
+  :type '(repeat string)
+  :group 'neotree)
 
 (use-package neotree
-  ;; Load the buffer-name constant before registering the buffer-list hook.
-  :demand t
+  :commands (neotree-find neotree-dir)
+  :bind (:map neotree-mode-map
+              ("^" . neotree-select-up-node)
+              ("M-n" . neotree-select-next-sibling-node)
+              ("M-p" . neotree-select-previous-sibling-node)
+              ("SPC" . my/neotree-preview)
+              ("S-SPC" . my/neotree-preview-backward)
+              ("DEL" . my/neotree-preview-backward))
   :custom
   (neo-window-width 50)
-  (neo-smart-open t)
+  ;; Follow the current file only on explicit request.
+  (neo-smart-open nil)
+  (neo-autorefresh nil)
   (neo-theme 'icons)
-  :hook ((buffer-list-update . my/neotree/refresh-on-buffer-change)))
+  :config
+  (keymap-set neotree-mode-map "O"
+              (neotree-make-executor :dir-fn #'my/neotree-toggle-recursive)))
 
 (provide 'init-neotree)
 
