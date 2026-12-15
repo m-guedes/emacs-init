@@ -30,12 +30,6 @@ Magit buffers in the selected window."
   (let ((magit-display-buffer-function #'magit-display-buffer-traditional))
     (magit-status)))
 
-(defun my/magit/preview-file ()
-  "Show the file or blob at point in another window, retaining focus."
-  (interactive)
-  (save-selected-window
-    (magit-diff-visit-file t)))
-
 (use-package magit
   :custom
   ;; Don't ask to save buffers
@@ -46,8 +40,17 @@ Magit buffers in the selected window."
 
   :bind (("C-x g"   . magit-status)
          ("C-x 4 g" . my/magit/status-other-window)
+         :map magit-mode-map
+         ([remap magit-diff-show-or-scroll-up] . my/magit/preview-revision)
+         ([remap magit-diff-show-or-scroll-down] . my/magit/preview-revision-backward)
+         :map magit-diff-mode-map
+         ("SPC" . my/scroll-half-window)
+         ("S-SPC" . my/scroll-half-window-backward)
+         ("DEL" . my/scroll-half-window-backward)
          :map magit-diff-section-map
-         ("SPC" . my/magit/preview-file)))
+         ("SPC" . my/magit/preview-file)
+         ("S-SPC" . my/magit/preview-file-backward)
+         ("DEL" . my/magit/preview-file-backward)))
 
 (provide 'init-magit)
 

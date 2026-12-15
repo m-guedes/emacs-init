@@ -22,6 +22,20 @@
 ;; (ad-activate 'pop-to-buffer)
 
 ;;;###autoload
+(defun my/scroll-half-window (&optional backward)
+  "Scroll forward by half the selected window's text height.
+Scroll backward instead if BACKWARD is non-nil."
+  (interactive)
+  (let ((lines (max 1 (/ (window-body-height) 2))))
+    (if backward (scroll-down-command lines) (scroll-up-command lines))))
+
+;;;###autoload
+(defun my/scroll-half-window-backward ()
+  "Scroll backward by half the selected window's text height."
+  (interactive)
+  (my/scroll-half-window t))
+
+;;;###autoload
 (defun my/other-previous-window (count &optional all-frames)
   "Select previous window in inverse cyclic ordering of windows.
 COUNT specifies the number of windows to skip, starting with the
