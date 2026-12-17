@@ -32,6 +32,7 @@ Selecting an excluded directory explicitly still expands it."
   :commands (neotree-find neotree-dir)
   :bind (:map neotree-mode-map
               ("^" . neotree-select-up-node)
+              ("C-c c" . my/neotree-change-root-at-point)
               ("M-n" . neotree-select-next-sibling-node)
               ("M-p" . neotree-select-previous-sibling-node)
               ("SPC" . my/neotree-preview)

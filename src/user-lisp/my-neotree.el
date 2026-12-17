@@ -86,6 +86,17 @@ Show hidden nodes if necessary to reveal the file."
       (user-error "No repository found for the current file"))
     (neotree-dir root)))
 
+;;;###autoload
+(defun my/neotree-change-root-at-point ()
+  "Prompt for a NeoTree root, defaulting to the directory at point.
+On a file node, default to its containing directory."
+  (interactive nil neotree-mode)
+  (let* ((node (neo-buffer--get-filename-current-line neo-buffer--start-node))
+         (dir (cond ((null node) default-directory)
+                    ((file-directory-p node) (file-name-as-directory node))
+                    (t (file-name-directory node)))))
+    (neotree-dir (read-directory-name "Directory: " dir dir t))))
+
 ;;; Recursive expansion
 
 (defun my/neotree--unity-root-p (dir)
