@@ -13,21 +13,37 @@
 (declare-function my/scroll-preview "my-window" (&optional backward))
 
 (defvar my/neotree-expansion-exclusions)
+(defvar my/neotree-unity-expansion-exclusions)
 (defvar neo-buffer--expanded-node-list)
+(defvar neo-buffer--node-list)
 (defvar neo-buffer--show-hidden-file-p)
 (defvar neo-buffer--start-node)
 (defvar neo-click-changes-root)
+(defvar neo-enter-hook)
+(defvar neo-hidden-regexp-list)
 
+(declare-function neo-buffer--execute "neotree" (arg &optional file-fn dir-fn))
 (declare-function neo-buffer--expanded-node-p "neotree" (node))
 (declare-function neo-buffer--get-filename-current-line "neotree" (&optional default))
 (declare-function neo-buffer--get-nodes "neotree" (path))
 (declare-function neo-buffer--refresh "neotree" (save-pos-p &optional non-neotree-buffer))
 (declare-function neo-filepath-hidden-p "neotree" (node))
+(declare-function neo-global--select-window "neotree" ())
 (declare-function neotree-change-root "neotree" ())
 (declare-function neotree-dir "neotree" (path))
 (declare-function neotree-find "neotree" (&optional path default-path))
 (declare-function neotree-hidden-file-toggle "neotree" ())
 (declare-function neotree-quick-look "neotree" (&optional arg))
+
+(defconst my/neotree--unity-meta-regexp "\\.meta\\'")
+
+(defvar-local my/neotree--unity-directories nil
+  "Hash table of directories recursively expanded with Unity filtering.")
+
+(defun my/neotree--unity-filtered-p (dir)
+  "Return non-nil if DIR is subject to Unity filtering in this buffer."
+  (and my/neotree--unity-directories
+       (gethash (directory-file-name dir) my/neotree--unity-directories)))
 
 ;;; Navigation
 
@@ -47,9 +63,11 @@ Show hidden nodes if necessary to reveal the file."
     (neotree-find file)
     (when (and (not neo-buffer--show-hidden-file-p)
                (not (equal file (neo-buffer--get-filename-current-line)))
-               (seq-some #'neo-filepath-hidden-p
-                         (file-name-split
-                          (file-relative-name file neo-buffer--start-node))))
+               (or (and (my/neotree--unity-filtered-p (file-name-directory file))
+                        (string-match-p my/neotree--unity-meta-regexp file))
+                   (seq-some #'neo-filepath-hidden-p
+                             (file-name-split
+                              (file-relative-name file neo-buffer--start-node)))))
       (neotree-hidden-file-toggle)
       (neotree-find file))
     ;; NeoTree pushes every ancestor on each lookup, even when already open.
@@ -70,37 +88,89 @@ Show hidden nodes if necessary to reveal the file."
 
 ;;; Recursive expansion
 
+(defun my/neotree--unity-root-p (dir)
+  "Return non-nil if DIR contains Unity's project version file."
+  (file-regular-p (expand-file-name "ProjectSettings/ProjectVersion.txt" dir)))
+
+;;;###autoload
+(defun my/neotree-filter-unity-nodes (get-nodes dir)
+  "Call GET-NODES on DIR with Unity metadata treated as hidden where applicable."
+  ;; NeoTree's hidden regexps match basenames, so bind them per listing.
+  (if (my/neotree--unity-filtered-p dir)
+      (let ((neo-hidden-regexp-list
+             (cons my/neotree--unity-meta-regexp neo-hidden-regexp-list)))
+        (funcall get-nodes dir))
+    (funcall get-nodes dir)))
+
 (defun my/neotree--expansion-paths (root)
-  "Return ROOT and the visible directories to expand below it."
-  (let (paths)
-    (named-let visit ((dir root) (ancestors nil))
+  "Return ROOT and its visible descendants to expand.
+Record Unity directories in `my/neotree--unity-directories'."
+  (let ((project (locate-dominating-file root #'my/neotree--unity-root-p))
+        paths)
+    (named-let visit ((dir root)
+                      (ancestors nil)
+                      ;; `locate-dominating-file' can abbreviate the home prefix.
+                      (unity-root (and project
+                                       (directory-file-name (expand-file-name project)))))
       ;; Stop symlink cycles without suppressing links in sibling branches.
       (let ((target (file-truename dir)))
         (unless (member target ancestors)
+          (when (and (null unity-root) (my/neotree--unity-root-p dir))
+            (setq unity-root (directory-file-name dir)))
+          (when unity-root
+            (puthash (directory-file-name dir) t my/neotree--unity-directories))
           (push dir paths)
-          (dolist (child (car (neo-buffer--get-nodes dir)))
-            (unless (member (file-name-nondirectory child)
-                            my/neotree-expansion-exclusions)
-              (visit child (cons target ancestors)))))))
+          (let ((exclusions (if (equal (directory-file-name dir) unity-root)
+                                (append my/neotree-unity-expansion-exclusions
+                                        my/neotree-expansion-exclusions)
+                              my/neotree-expansion-exclusions)))
+            (dolist (child (car (neo-buffer--get-nodes dir)))
+              (unless (member (file-name-nondirectory child) exclusions)
+                (visit child (cons target ancestors) unity-root)))))))
     paths))
 
 ;;;###autoload
 (defun my/neotree-toggle-recursive (dir &optional _arg)
-  "Toggle DIR recursively, respecting `my/neotree-expansion-exclusions'."
+  "Toggle DIR recursively, respecting the NeoTree expansion exclusions.
+Treat Unity .meta files as hidden in recursively expanded Unity directories."
   (if neo-click-changes-root
       (neotree-change-root)
     ;; Replace the subtree's state so collapsing needs no directory walk
     ;; and previously opened exclusions stay folded on re-expansion.
-    (let ((prefix (file-name-as-directory dir))
-          (paths (unless (neo-buffer--expanded-node-p dir)
-                   (my/neotree--expansion-paths dir))))
-      (setq-local neo-buffer--expanded-node-list
-                  (nconc paths
-                         (seq-remove (lambda (path)
-                                       (or (equal path dir)
-                                           (string-prefix-p prefix path)))
-                                     neo-buffer--expanded-node-list))))
+    (let* ((root (directory-file-name dir))
+           (prefix (file-name-as-directory root))
+           (directories (make-hash-table :test #'equal))
+           (paths (unless (neo-buffer--expanded-node-p dir)
+                    (let ((my/neotree--unity-directories directories))
+                      (my/neotree--expansion-paths dir)))))
+      (cl-flet ((in-subtree-p (path)
+                  (or (equal path root) (string-prefix-p prefix path))))
+        (when my/neotree--unity-directories
+          (maphash (lambda (path hidden)
+                     (unless (in-subtree-p path)
+                       (puthash path hidden directories)))
+                   my/neotree--unity-directories))
+        (setq-local my/neotree--unity-directories
+                    (unless (hash-table-empty-p directories) directories))
+        (setq-local neo-buffer--expanded-node-list
+                    (nconc paths (seq-remove #'in-subtree-p
+                                             neo-buffer--expanded-node-list)))))
     (neo-buffer--refresh t)))
+
+;;;###autoload
+(defun my/neotree-toggle-recursive-at-point (&optional arg)
+  "Toggle recursive expansion of the directory node at point."
+  (interactive "P" neotree-mode)
+  (neo-global--select-window)
+  ;; The root is listed in NeoTree's model even when its header has no button.
+  (if (and (not neo-click-changes-root)
+           neo-buffer--start-node
+           (equal (seq-position neo-buffer--node-list neo-buffer--start-node)
+                  (1- (line-number-at-pos))))
+      (progn
+        (my/neotree-toggle-recursive neo-buffer--start-node arg)
+        (run-hook-with-args 'neo-enter-hook 'directory neo-buffer--start-node arg))
+    (neo-buffer--execute arg #'ignore #'my/neotree-toggle-recursive)))
 
 ;;; File previews
 

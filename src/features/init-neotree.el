@@ -21,6 +21,13 @@ Selecting an excluded directory explicitly still expands it."
   :group 'init/neotree
   :group 'neotree)
 
+(defcustom my/neotree-unity-expansion-exclusions '("Library" "Logs" "Temp")
+  "Directory names to leave folded at Unity project roots during recursive expansion.
+Selecting an excluded directory explicitly still expands it."
+  :type '(repeat string)
+  :group 'init/neotree
+  :group 'neotree)
+
 (use-package neotree
   :commands (neotree-find neotree-dir)
   :bind (:map neotree-mode-map
@@ -37,8 +44,8 @@ Selecting an excluded directory explicitly still expands it."
   (neo-autorefresh nil)
   (neo-theme 'icons)
   :config
-  (keymap-set neotree-mode-map "O"
-              (neotree-make-executor :dir-fn #'my/neotree-toggle-recursive)))
+  (advice-add 'neo-buffer--get-nodes :around #'my/neotree-filter-unity-nodes)
+  (keymap-set neotree-mode-map "O" #'my/neotree-toggle-recursive-at-point))
 
 (provide 'init-neotree)
 
